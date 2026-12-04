@@ -1,0 +1,38 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['20', '22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Unit tests (zero dependencies)
+        run: node --test "test/*.test.js"
+      - name: CLI smoke test on a real file
+        run: |
+          printf '%s\n' '{"id":1,"status":200,"ms":10}' '{"id":2,"status":500,"ms":120}' > sample.jsonl
+          node bin/jsonlq.js --where 'status >= 400' --select id,ms sample.jsonl
+          node bin/jsonlq.js --count sample.jsonl
+          node bin/jsonlq.js --group 'status' sample.jsonl
+
+  bench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Benchmark (informational)
+        run: node bench/bench.js 200000
