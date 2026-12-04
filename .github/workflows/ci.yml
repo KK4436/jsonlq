@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - name: Unit tests (zero dependencies)
-        run: node --test "test/*.test.js"
+        run: node test/run.js
       - name: CLI smoke test on a real file
         run: |
           printf '%s\n' '{"id":1,"status":200,"ms":10}' '{"id":2,"status":500,"ms":120}' > sample.jsonl
