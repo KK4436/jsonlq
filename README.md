@@ -149,7 +149,7 @@ const total = p.finish();
 ## Tests
 
 ```bash
-node --test "test/*.test.js"     # 51 tests, ~0.1 s, zero dependencies
+node test/run.js                 # 51 tests, ~0.2 s, zero dependencies
 ```
 
 | File | Covers |
@@ -162,6 +162,8 @@ node --test "test/*.test.js"     # 51 tests, ~0.1 s, zero dependencies
 | `cli.test.js` | flag parsing, errors for missing values, `--stats`, `--pretty`, stderr line numbers — all with fake streams, no child process |
 
 CI runs the suite on Node 20 / 22 / 24 and does a CLI smoke test against a real file.
+
+> The entry point is a 5-line `test/run.js` rather than `node --test` with a glob: on Node 20 the glob is not expanded by the runner, so the CI matrix would fail on exactly the version you least want to break. That failure is how this file came to exist.
 
 ## Roadmap
 
